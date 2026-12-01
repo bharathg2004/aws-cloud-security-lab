@@ -15,9 +15,10 @@ An S3 bucket (`security-lab-app-data`) was deliberately misconfigured to allow p
 |---|---|---|---|---|
 | 08:41:32 | `CreateBucket` — security-lab-app-data created (private by default) | 80202 — AWS CloudTrail generic event | 3 | — |
 | 08:47:00 | `PutBucketPolicy` — policy added granting `s3:GetObject` to `Principal: "*"` | 80202 (stock) | 3 | — |
-| 08:47:00 | Same event, escalated | **100050 (custom)** — public bucket policy | **12** | T1530 |
+| 08:47:00 | Same event (first occurrence, before the custom rule existed) | 80202 (stock) | 3 | — |
+| 12:42:32 | `PutBucketPolicy` re-applied to re-trigger a live test after the rule was deployed | **100050 (custom)** — public bucket policy | **12** | T1530 |
 
-Wazuh's generic stock rule (80202) logs every CloudTrail event it recognizes, at a flat informational level — it doesn't distinguish a benign policy change from one that makes a bucket public. That gap is what the custom rule closes.
+Wazuh's generic stock rule (80202) logs every CloudTrail event it recognizes, at a flat informational level — it doesn't distinguish a benign policy change from one that makes a bucket public. That gap is what the custom rule closes. Because the `aws-s3` module ingests each CloudTrail log file exactly once, the original triggering event (08:47:00) was already consumed before rule 100050 was written; the policy was deliberately re-applied afterward to generate a fresh event and confirm the rule fires on live data, not just in `wazuh-logtest`.
 
 ## 3. Triage
 
@@ -42,6 +43,7 @@ A second custom rule (`100051`) was written the same way for the companion findi
 1. **A cloud account's "security services" can be restricted by its own billing model, not just IAM permissions.** This Free Plan AWS account blocked GuardDuty, Security Hub, and even IAM Access Analyzer via an account-level Service Control Policy — a constraint that only showed up by actually trying to enable each one, not by reading documentation. Designing the detection layer around CloudTrail + an existing SIEM rather than assuming AWS-native tooling would be available turned out to be the right call.
 2. **A generic "this API call happened" alert is not the same as "this is the security-relevant case."** Wazuh's stock AWS ruleset is broad by design; the actual detection-engineering work is in writing the narrower rule that distinguishes a routine bucket policy update from one that grants public access.
 3. **Always verify against the real event shape, not an assumption of it.** The first draft of rule 100050 used `<match>` against `full_log`; checking the actual decoded field names (`aws.requestParameters.bucketPolicy.Statement.Principal`) via `wazuh-logtest` before trusting the rule avoided shipping a rule that looked right but might not have matched real data.
+4. **`wazuh-logtest` passing is not the same as "it fires on live data."** The AWS module ingests each CloudTrail log file exactly once — rules added *after* an event's log file was already consumed never get a second chance to evaluate it. The original misconfiguration event (08:47:00) only ever matched the stock rule 80202, since 100050 didn't exist yet when that file was pulled. Confirming rule 100050 actually worked required deliberately re-triggering the same action to generate a fresh event, not just trusting that a synthetic test passing meant the deployed rule would behave the same way on the next real occurrence.
 
 ## 7. MITRE ATT&CK Mapping
 

@@ -44,6 +44,7 @@ To reproduce: enable CloudTrail on an AWS account, create an IAM user with read-
 2. **A generic "this happened" alert isn't the same as "this is the security-relevant case."** Wazuh's stock AWS ruleset logs every recognized CloudTrail event at a flat low severity; the actual detection-engineering work was writing the narrower rules that escalate specifically when a bucket policy grants public access or an IAM user gets `AdministratorAccess`.
 3. **Verify against the real event's decoded field names before trusting a rule.** The parent AWS rules set `<options>no_full_log</options>`, which made plain-text `full_log` matching unreliable for child rules; switching to matching the decoded JSON fields directly (confirmed via `wazuh-logtest`) was the fix.
 4. **Even a managed console UI can have a real bug.** AWS's EC2 launch wizard's "My IP" auto-fill used a `/32` CIDR for a detected IPv6 address — which allows roughly 2^96 addresses, not one host. Caught by reading the generated security group rule rather than assuming the UI did the right thing, and fixed by entering the correct `/128` manually.
+5. **`wazuh-logtest` passing isn't proof a rule fires on live data.** The AWS module ingests each CloudTrail log file exactly once, so a rule added after an event's log file is already consumed never gets a second chance at that event. Confirmed by deliberately re-triggering the same misconfiguration to generate a fresh CloudTrail event and watching the custom rule fire for real — see the incident report for the full timeline.
 
 ## Certifications
 
