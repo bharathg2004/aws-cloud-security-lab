@@ -1,0 +1,43 @@
+<!--
+  Custom Wazuh rules for the AWS CloudTrail log source, deployed alongside
+  the SSH/ufw rules from the on-prem SOC lab
+  (github.com/bharathg2004/wazuh-home-soc-lab). This file is the AWS-specific
+  section only; in production it's appended to that same manager's
+  local_rules.xml rather than kept separate.
+-->
+<group name="local,aws,amazon,cloudtrail,">
+
+  <!--
+    Wazuh's stock rule 80202 fires on any s3.amazonaws.com PutBucketPolicy
+    call (level 3, informational). This escalates specifically when the
+    policy document grants access to Principal "*" - i.e. the bucket was
+    just made public - which is the actual security-relevant case.
+  -->
+  <rule id="100050" level="12">
+    <if_sid>80202</if_sid>
+    <field name="aws.requestParameters.bucketPolicy.Statement.Principal" type="pcre2">^\*$</field>
+    <description>AWS CloudTrail: S3 bucket policy was changed to allow public access (Principal "*").</description>
+    <mitre>
+      <id>T1530</id>
+    </mitre>
+    <group>aws_s3,public_exposure,gdpr_IV_35.7.d,pci_dss_7.1.1,nist_800_53_AC.3,</group>
+  </rule>
+
+  <!--
+    No stock Wazuh rule covers IAM policy attachment directly. This
+    catches the classic over-permissive misconfiguration: attaching an
+    AWS managed AdministratorAccess (effectively Action:"*" Resource:"*")
+    policy to an IAM user.
+  -->
+  <rule id="100051" level="12">
+    <if_sid>80200</if_sid>
+    <field name="aws.eventName" type="pcre2">^AttachUserPolicy$</field>
+    <field name="aws.requestParameters.policyArn" type="pcre2">AdministratorAccess</field>
+    <description>AWS CloudTrail: AdministratorAccess policy attached to an IAM user (over-permissive grant).</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+    <group>aws_iam,privilege_escalation,gdpr_IV_32.2,pci_dss_7.1.2,nist_800_53_AC.6,</group>
+  </rule>
+
+</group>
