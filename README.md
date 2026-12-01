@@ -18,7 +18,9 @@ See [`docs/incident-report-s3-public-bucket.md`](docs/incident-report-s3-public-
 
 ## Dashboard
 
-*(coming soon — built in OpenSearch Dashboards the same way as the on-prem lab's UFW dashboard)*
+A custom dashboard built in OpenSearch Dashboards on the same Wazuh stack as the on-prem lab, filtered to AWS-sourced alerts (`rule.groups:"aws"`) — a data table breaking alerts down by rule and CloudTrail event name (including the custom level-12 public-bucket escalation), alongside a time-series chart showing when they fired:
+
+![AWS CloudTrail alerts dashboard in Wazuh](docs/images/aws-dashboard.png)
 
 ## What's in this repo
 
