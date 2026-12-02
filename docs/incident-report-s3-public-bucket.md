@@ -29,7 +29,7 @@ Wazuh's generic stock rule (80202) logs every CloudTrail event it recognizes, at
 ## 4. Containment / Response
 
 Since this was a controlled test:
-- Remediated immediately after the finding was confirmed: Block Public Access re-enabled, the public bucket policy removed
+- Remediated at the end of the lab: the public bucket policy was deleted and Block Public Access re-enabled, then the bucket itself was deleted. Note: after the live re-test (12:42 UTC) the bucket stayed public for several hours until this cleanup - in a real incident this would be fixed within minutes
 - In a real incident, the response would also include: checking access logs for any requests that occurred while the bucket was public, and rotating/reviewing anything that may have been exposed
 
 ## 5. Detection Gap Closed (Custom Rule)

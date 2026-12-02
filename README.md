@@ -7,7 +7,7 @@ A hands-on cloud security project built on AWS, feeding CloudTrail logs into an 
 ## What this demonstrates
 
 - Building a small VPC (public/private subnet, IGW) and an EC2 instance with a security group locked to a single IP — and catching a real AWS console bug along the way (the "My IP" auto-fill used an IPv6 `/32` CIDR instead of the correct `/128`, a far broader range than intended; caught by inspecting the generated rule rather than trusting the UI)
-- Writing two hand-built least-privilege IAM policies with zero wildcard resources (`SecurityAuditorReadOnly`, `AppScopedAccess`)
+- Writing two hand-built least-privilege IAM policies: `AppScopedAccess` is limited to specific resource ARNs, and `SecurityAuditorReadOnly` is read-only (it uses `Resource: "*"` for list/describe actions, which generally can't be scoped to one resource)
 - Deliberately misconfiguring an S3 bucket to public and an IAM user to `AdministratorAccess`, then detecting both
 - Discovering and working around a real account-level constraint: GuardDuty, Security Hub, **and** IAM Access Analyzer are all blocked by a Service Control Policy on this AWS account's Free Plan — pivoting the entire detection layer to CloudTrail → an existing Wazuh SIEM instead of AWS-native security services
 - **Detection engineering**: two custom Wazuh rules for the AWS CloudTrail log source, verified against realistic synthetic events with `wazuh-logtest` before relying on live data

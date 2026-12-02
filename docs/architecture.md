@@ -38,7 +38,7 @@ The original plan assumed GuardDuty + Security Hub as the cloud detection layer,
 
 ## Security hardening applied
 
-- IAM: a least-privilege `SecurityAuditorReadOnly` policy and a resource-scoped `AppScopedAccess` policy were hand-written (no wildcard resources) for Week 1, alongside the single `AdministratorAccess` admin user needed to manage the account day-to-day
+- IAM: a read-only `SecurityAuditorReadOnly` policy (`Resource: "*"` for list/describe actions, which generally can't be scoped) and a resource-scoped `AppScopedAccess` policy (specific ARNs only) were hand-written for Week 1, alongside the single `AdministratorAccess` admin user needed to manage the account day-to-day
 - The IAM user feeding Wazuh (`wazuh-cloudtrail-reader`) can only read one specific S3 bucket — it cannot list or read anything else in the account, including the deliberately-public `security-lab-app-data` bucket
 - No NAT gateway was created in the VPC (nothing in the private subnet needs outbound internet), avoiding its per-hour cost entirely rather than building it and remembering to tear it down later
 - AWS credentials for the Wazuh integration are passed as container environment variables, not written into `ossec.conf` in plaintext
