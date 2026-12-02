@@ -1,6 +1,6 @@
 # AWS Cloud Security Lab
 
-A hands-on cloud security project built on AWS, feeding CloudTrail logs into an existing on-prem Wazuh SIEM — the second half of a connected home-lab story (on-prem + cloud, unified detection) built alongside a Check Point CCSA R82 certification. See the companion repo: [wazuh-home-soc-lab](https://github.com/bharathg2004/wazuh-home-soc-lab).
+A hands-on cloud security project built on AWS, feeding CloudTrail logs into an existing on-prem Wazuh SIEM — part of a connected home-lab story (on-prem + cloud + VAPT) built alongside a Check Point CCSA R82 certification. See the companion repos: [wazuh-home-soc-lab](https://github.com/bharathg2004/wazuh-home-soc-lab) and [vapt-lab](https://github.com/bharathg2004/vapt-lab).
 
 **All testing in this repo was performed against an AWS account I own and control, using disposable test resources (dummy data, throwaway IAM identities). No external systems were accessed or scanned.**
 
